@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Monogram from '../../components/Monogram.astro';
+import ThemeButton from '../../components/ThemeButton.astro';
+import { profile } from '../../data/profile';
+
+const allNotes = (await getCollection('notes')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<Layout
+  title={`Engineering Notes — ${profile.name}`}
+  description="Short technical build logs on local-first security tooling, pure-std Rust, and static analysis."
+  canonicalPath="/notes/"
+>
+  <div class="article-shell">
+    <header class="subpage-header">
+      <a href="/" class="mobile-brand">
+        <Monogram />
+        <span class="mono">{profile.handle}</span>
+      </a>
+      <div class="subpage-nav">
+        <a href="/">Portfolio</a>
+        <a href="/rss.xml">RSS</a>
+        <ThemeButton id="theme-toggle-notes" />
+      </div>
+    </header>
+
+    <main id="main-content" class="section-block">
+      <div class="section-head">
+        <h1>Engineering Notes</h1>
+        <p class="section-intro">
+          Build logs and implementation details pulled directly from public repositories.
+        </p>
+      </div>
+
+      <div class="notes-list">
+        {
+          allNotes.map((note) => (
+            <article class="note-row">
+              <div class="note-row-head">
+                <h2 class="note-title">
+                  <a href={`/notes/${note.id}/`}>{note.data.title}</a>
+                </h2>
+                <time class="note-date tabular" datetime={note.data.date.toISOString()}>
+                  {formatDate(note.data.date)}
+                </time>
+              </div>
+              <p class="note-summary">{note.data.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </main>
+  </div>
+</Layout>

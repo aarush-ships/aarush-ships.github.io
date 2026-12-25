@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Monogram from '../../components/Monogram.astro';
+import ThemeButton from '../../components/ThemeButton.astro';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+
+const formattedDate = note.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<Layout
+  title={`${note.data.title} — ${profile.name}`}
+  description={note.data.description}
+  canonicalPath={`/notes/${note.id}/`}
+  ogType="article"
+  publishedTime={note.data.date.toISOString()}
+>
+  <div class="article-shell">
+    <header class="subpage-header">
+      <a href="/" class="mobile-brand">
+        <Monogram />
+        <span class="mono">{profile.handle}</span>
+      </a>
+      <div class="subpage-nav">
+        <a href="/notes/">All Notes</a>
+        <ThemeButton id="theme-toggle-article" />
+      </div>
+    </header>
+
+    <main id="main-content">
+      <article>
+        <div class="article-head">
+          <h1>{note.data.title}</h1>
+          <div class="article-meta tabular">
+            <time datetime={note.data.date.toISOString()}>{formattedDate}</time>
+            <span>{note.data.readingMinutes} min read</span>
+            <a href={note.data.repoUrl} target="_blank" rel="noopener noreferrer">
+              {note.data.repo}
+            </a>
+          </div>
+        </div>
+
+        <div class="prose article-prose">
+          <Content />
+        </div>
+      </article>
+    </main>
+
+    <footer class="colophon">
+      <div class="colophon-links">
+        <a href="/notes/">Back to notes</a>
+        <a href="/">Portfolio home</a>
+        <a href={note.data.repoUrl} target="_blank" rel="noopener noreferrer">
+          Source repository
+        </a>
+      </div>
+    </footer>
+  </div>
+</Layout>

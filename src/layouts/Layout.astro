@@ -1,0 +1,120 @@
+---
+import { createHash } from 'node:crypto';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+import { THEME_BOOTSTRAP_SCRIPT, UI_CONTROLS_SCRIPT } from '../lib/inlineScripts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  publishedTime,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, profile.siteUrl).toString();
+const ogImageUrl = new URL('/og.png', profile.siteUrl).toString();
+
+const hashInline = (code: string) =>
+  `'sha256-${createHash('sha256').update(code, 'utf8').digest('base64')}'`;
+
+const cspPolicy = [
+  "default-src 'self'",
+  `script-src 'self' ${hashInline(THEME_BOOTSTRAP_SCRIPT)} ${hashInline(UI_CONTROLS_SCRIPT)}`,
+  "style-src 'self' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${profile.siteUrl}/#person`,
+      name: profile.name,
+      alternateName: profile.handle,
+      url: profile.siteUrl,
+      email: `mailto:${profile.email}`,
+      description: profile.thesis,
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: 'IN',
+      },
+      sameAs: [profile.githubUrl],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${profile.siteUrl}/#website`,
+      url: profile.siteUrl,
+      name: `${profile.name} — ${profile.handle}`,
+      description: profile.thesis,
+      publisher: { '@id': `${profile.siteUrl}/#person` },
+    },
+  ],
+});
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={cspPolicy} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} Notes`} href="/rss.xml" />
+
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aarush Gupta — Local-first security tools, pure-Rust desktop/WASM apps, and offline Android software" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline set:html={THEME_BOOTSTRAP_SCRIPT} />
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <slot />
+    <script is:inline set:html={UI_CONTROLS_SCRIPT} />
+  </body>
+</html>

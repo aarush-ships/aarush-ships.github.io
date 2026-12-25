@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Monogram from '../components/Monogram.astro';
+import ThemeButton from '../components/ThemeButton.astro';
+import { profile } from '../data/profile';
+---
+
+<Layout
+  title={`Page Not Found — ${profile.name}`}
+  description="The requested page could not be found."
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <div class="article-shell">
+    <header class="subpage-header">
+      <a href="/" class="mobile-brand">
+        <Monogram />
+        <span class="mono">{profile.handle}</span>
+      </a>
+      <ThemeButton id="theme-toggle-404" />
+    </header>
+
+    <main id="main-content" class="not-found-box">
+      <p class="mono tabular not-found-code">HTTP 404</p>
+      <h1>Page not found</h1>
+      <p class="not-found-copy">
+        That path does not exist in this index. Return to the homepage to browse featured systems, the full repository ledger, or engineering notes.
+      </p>
+      <div class="action-row">
+        <a href="/" class="btn-primary">Return home</a>
+        <a href="/notes/" class="btn-outline">Browse notes</a>
+      </div>
+    </main>
+  </div>
+</Layout>

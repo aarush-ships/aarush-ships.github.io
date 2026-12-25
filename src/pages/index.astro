@@ -1,0 +1,416 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Monogram from '../components/Monogram.astro';
+import ThemeButton from '../components/ThemeButton.astro';
+import { profile } from '../data/profile';
+import { featuredProjects, ledgerProjects, ledgerLanguages } from '../data/projects';
+import portraitImg from '../assets/aarush-portrait.webp';
+
+const allNotes = (await getCollection('notes')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<Layout
+  title={`${profile.name} (${profile.handle})`}
+  description={profile.thesis}
+  canonicalPath="/"
+>
+  <div class="site-shell">
+    <div class="mobile-bar">
+      <a href="/" class="mobile-brand">
+        <Monogram />
+        <span>{profile.handle}</span>
+      </a>
+      <ThemeButton id="theme-toggle-mobile" />
+    </div>
+
+    <aside class="rail" aria-label="Identity and navigation">
+      <div class="rail-desktop-brand">
+        <a href="/" class="mobile-brand" aria-label={`${profile.name} home`}>
+          <Monogram />
+          <span class="mono">{profile.handle}</span>
+        </a>
+        <ThemeButton id="theme-toggle-desktop" />
+      </div>
+
+      <header class="rail-identity">
+        <Image
+          src={portraitImg}
+          alt={profile.name}
+          width={192}
+          height={192}
+          class="rail-portrait"
+          loading="eager"
+          decoding="sync"
+        />
+        <h1 class="rail-name">{profile.name}</h1>
+        <p class="rail-thesis">{profile.thesis}</p>
+      </header>
+
+      <div class="bio-block">
+        <div class="tab-row" role="group" aria-label="Biography length">
+          <button
+            type="button"
+            class="tab-btn"
+            data-bio-tab="short"
+            aria-pressed="true"
+            id="bio-tab-short"
+          >
+            Short bio
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-bio-tab="full"
+            aria-pressed="false"
+            id="bio-tab-full"
+          >
+            Full bio
+          </button>
+        </div>
+        <p class="bio-copy" data-bio-panel="short">{profile.bioShort}</p>
+        <p class="bio-copy" data-bio-panel="full" hidden>{profile.bioFull}</p>
+        <noscript>
+          <p class="bio-copy">{profile.bioFull}</p>
+        </noscript>
+      </div>
+
+      <nav class="section-nav" aria-label="Page sections">
+        {
+          profile.navItems.map((item, idx) => (
+            <a
+              href={item.href}
+              class="nav-link"
+              data-spy-link
+              aria-current={idx === 0 ? 'location' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="rail-utils">
+        <div class="email-row">
+          <a class="email-link" href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
+        </div>
+        <div class="action-row">
+          <button
+            type="button"
+            id="copy-email-btn"
+            class="btn-outline btn-copy"
+            data-copy-email={profile.email}
+          >
+            Copy Email
+          </button>
+          {
+            profile.externalLinks.map((link) => (
+              <a
+                class="btn-outline"
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {link.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-col">
+      <section id="featured" class="section-block" aria-labelledby="heading-featured">
+        <div class="section-head">
+          <h2 id="heading-featured">Featured Systems</h2>
+          <p class="section-intro">
+            Six active public repositories built for offline reliability, narrow trust boundaries, and low memory overhead.
+          </p>
+        </div>
+
+        <div class="featured-list">
+          {
+            featuredProjects.map((project, idx) => (
+              <article class="featured-item" aria-labelledby={`proj-${project.id}`}>
+                <div class="featured-head">
+                  <div class="featured-title-row">
+                    <h3 id={`proj-${project.id}`} class="featured-title">
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {project.name}
+                      </a>
+                    </h3>
+                    <div class="featured-meta tabular">
+                      <span>{project.language}</span>
+                      {project.release && (
+                        <span>
+                          {project.release}
+                          {project.releaseCount && project.releaseCount > 1
+                            ? ` (${project.releaseCount} releases)`
+                            : ''}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="featured-summary">
+                  <p>{project.problem}</p>
+                  <p>{project.constraint}</p>
+                  <p>{project.outcome}</p>
+                </div>
+
+                {project.proof?.kind === 'desktop' && (
+                  <figure class="proof-frame">
+                    <Image
+                      src={project.proof.light}
+                      alt={project.proof.alt}
+                      width={project.proof.light.width}
+                      height={project.proof.light.height}
+                      class={project.proof.dark ? 'proof-img-light has-dark-variant' : 'proof-img-light'}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding={idx === 0 ? 'sync' : 'async'}
+                    />
+                    {project.proof.dark && (
+                      <Image
+                        src={project.proof.dark}
+                        alt={project.proof.alt}
+                        width={project.proof.dark.width}
+                        height={project.proof.dark.height}
+                        class="proof-img-dark"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <figcaption class="proof-caption">{project.proof.caption}</figcaption>
+                  </figure>
+                )}
+
+                {project.proof?.kind === 'phone-pair' && (
+                  <figure class="proof-frame">
+                    <div class="proof-phone-pair">
+                      <Image
+                        src={project.proof.firstLight}
+                        alt={project.proof.firstAlt}
+                        width={project.proof.firstLight.width}
+                        height={project.proof.firstLight.height}
+                        class={project.proof.firstDark ? 'proof-img-light has-dark-variant' : 'proof-img-light'}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {project.proof.firstDark && (
+                        <Image
+                          src={project.proof.firstDark}
+                          alt={project.proof.firstAlt}
+                          width={project.proof.firstDark.width}
+                          height={project.proof.firstDark.height}
+                          class="proof-img-dark"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <Image
+                        src={project.proof.second}
+                        alt={project.proof.secondAlt}
+                        width={project.proof.second.width}
+                        height={project.proof.second.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <figcaption class="proof-caption">{project.proof.caption}</figcaption>
+                  </figure>
+                )}
+
+                {project.proof?.kind === 'terminal' && (
+                  <figure class="proof-frame">
+                    <pre class="proof-terminal" aria-label={project.proof.label}><code>{project.proof.code}</code></pre>
+                    <figcaption class="proof-caption">{project.proof.caption}</figcaption>
+                  </figure>
+                )}
+
+                <div class="featured-links">
+                  {project.demoUrl && (
+                    <a
+                      href={project.demoUrl}
+                      class="btn-primary"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {project.demoLabel ?? 'Live Demo'}
+                    </a>
+                  )}
+                  <a
+                    href={project.repoUrl}
+                    class="text-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Source
+                  </a>
+                  {project.releaseUrl && project.release && (
+                    <a
+                      href={project.releaseUrl}
+                      class="text-link text-link-secondary tabular"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Release {project.release}
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section id="systems" class="section-block" aria-labelledby="heading-systems">
+        <div class="section-head">
+          <h2 id="heading-systems">All Systems</h2>
+          <p class="section-intro">
+            Remaining shipped utilities and mobile applications. Filter by primary language.
+          </p>
+        </div>
+
+        <div class="ledger-controls">
+          <div class="tab-row" role="group" aria-label="Filter repositories by language">
+            {
+              ledgerLanguages.map((lang) => (
+                <button
+                  type="button"
+                  id={`filter-${lang.toLowerCase()}`}
+                  class="tab-btn"
+                  data-filter={lang}
+                  aria-pressed={lang === 'All' ? 'true' : 'false'}
+                >
+                  {lang}
+                </button>
+              ))
+            }
+          </div>
+          <span class="ledger-count tabular" data-ledger-count>
+            {ledgerProjects.length} repos
+          </span>
+        </div>
+
+        <div>
+          <div class="ledger-head" aria-hidden="true">
+            <span>Project</span>
+            <span>Stack</span>
+            <span>Release</span>
+            <span>Summary</span>
+            <span>Source</span>
+          </div>
+
+          <div class="ledger-list">
+            {
+              ledgerProjects.map((project) => (
+                <div class="ledger-row" data-lang={project.language}>
+                  <div class="ledger-project">
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {project.name}
+                    </a>
+                  </div>
+                  <div class="ledger-meta-pair tabular">
+                    <span>{project.language}</span>
+                    <span>
+                      {project.release && project.releaseUrl ? (
+                        <a
+                          href={project.releaseUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {project.release}
+                        </a>
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                  </div>
+                  <p class="ledger-summary">{project.summary}</p>
+                  <div class="ledger-source">
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GitHub
+                    </a>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+          <p class="ledger-empty" data-ledger-empty hidden>
+            Both Rust repositories (<a href="#proj-folio">folio</a> and <a href="#proj-circuitforge">circuitforge</a>) are listed in Featured Systems above.
+          </p>
+        </div>
+      </section>
+
+      <section id="notes" class="section-block" aria-labelledby="heading-notes">
+        <div class="section-head">
+          <h2 id="heading-notes">Engineering Notes</h2>
+          <p class="section-intro">
+            Short write-ups grounded directly in repository source code. Subscribe via <a href="/rss.xml">RSS</a> or browse the <a href="/notes/">full archive</a>.
+          </p>
+        </div>
+
+        <div class="notes-list">
+          {
+            allNotes.map((note) => (
+              <article class="note-row">
+                <div class="note-row-head">
+                  <h3 class="note-title">
+                    <a href={`/notes/${note.id}/`}>{note.data.title}</a>
+                  </h3>
+                  <time class="note-date tabular" datetime={note.data.date.toISOString()}>
+                    {formatDate(note.data.date)}
+                  </time>
+                </div>
+                <p class="note-summary">{note.data.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <footer id="colophon" class="colophon" aria-label="Colophon and contact">
+        <p>
+          Built with static Astro, pure CSS custom properties, Bricolage Grotesque, IBM Plex Sans, and IBM Plex Mono. Zero framework JavaScript, zero analytics, zero third-party cookies.
+        </p>
+        <p>
+          Hosted on GitHub Pages from public source under MIT where noted. Location: {profile.location}.
+        </p>
+        <div class="colophon-links">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer">
+            github.com/{profile.handle}
+          </a>
+          <a href="/notes/">/notes/</a>
+          <a href="/rss.xml">/rss.xml</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+</Layout>

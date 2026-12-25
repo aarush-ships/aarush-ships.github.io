@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+
+  --bg: #F6F5F0;
+  --surface: #EFEDE6;
+  --surface-hover: #E7E4DA;
+  --ink: #161614;
+  --ink-2: #464641;
+  --muted: #5C5C56;
+  --line: rgba(22, 22, 20, 0.12);
+  --control-line: rgba(22, 22, 20, 0.28);
+  --accent: #3E5243;
+  --accent-text: #2A3B2E;
+  --signal: #B83B2A;
+  --btn-bg: #161614;
+  --btn-text: #F6F5F0;
+
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-pill: 999px;
+
+  --t-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #121210;
+  --surface: #1B1B18;
+  --surface-hover: #242420;
+  --ink: #ECEBE4;
+  --ink-2: #B8B7AE;
+  --muted: #98978E;
+  --line: rgba(236, 235, 228, 0.14);
+  --control-line: rgba(236, 235, 228, 0.30);
+  --accent: #7A9480;
+  --accent-text: #9AB4A0;
+  --signal: #D95D4C;
+  --btn-bg: #ECEBE4;
+  --btn-text: #121210;
+}
