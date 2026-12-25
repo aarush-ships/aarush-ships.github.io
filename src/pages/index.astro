@@ -116,6 +116,7 @@ const formatDate = (date: Date) =>
           >
             Copy Email
           </button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
           {
             profile.externalLinks.map((link) => (
               <a
@@ -186,6 +187,7 @@ const formatDate = (date: Date) =>
                       class={project.proof.dark ? 'proof-img-light has-dark-variant' : 'proof-img-light'}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding={idx === 0 ? 'sync' : 'async'}
+                      fetchpriority={idx === 0 ? 'high' : undefined}
                     />
                     {project.proof.dark && (
                       <Image

@@ -22,6 +22,12 @@ body {
   overflow-x: clip;
   background-color: var(--bg);
   color: var(--ink);
+  caret-color: var(--accent);
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--bg);
 }
 
 img,
@@ -199,12 +205,6 @@ p {
   display: none;
 }
 
-.brand-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-}
-
 .monogram {
   width: 32px;
   height: 32px;
@@ -241,12 +241,6 @@ p {
   line-height: 1.08;
   letter-spacing: -0.025em;
   font-weight: 600;
-}
-
-.rail-handle {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  color: var(--muted);
 }
 
 .rail-thesis {
@@ -985,6 +979,10 @@ p {
   .rail {
     position: sticky;
     top: var(--s-8);
+    max-height: calc(100svh - var(--s-12));
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: 4px var(--s-2) var(--s-2) 4px;
     gap: var(--s-4);
   }
 
