@@ -1,7 +1,6 @@
 {
   "name": "aarush-ships-portfolio",
   "version": "1.0.0",
-  "description": "Static portfolio for Aarush Gupta (aarush-ships) built with Astro and pure CSS custom properties.",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,13 +8,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "npm run build && node scripts/verify.mjs"
+    "test": "node scripts/verify-build.mjs"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aarush-ships/aarush-ships.github.io.git"
   },
-  "keywords": [],
   "bugs": {
     "url": "https://github.com/aarush-ships/aarush-ships.github.io/issues"
   },

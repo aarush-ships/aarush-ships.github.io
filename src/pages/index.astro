@@ -53,6 +53,7 @@ const formatDate = (date: Date) =>
           class="rail-portrait"
           loading="eager"
           decoding="sync"
+          fetchpriority="high"
         />
         <h1 class="rail-name">{profile.name}</h1>
         <p class="rail-thesis">{profile.thesis}</p>
@@ -116,7 +117,7 @@ const formatDate = (date: Date) =>
           >
             Copy Email
           </button>
-          <span class="sr-only" aria-live="polite" data-copy-status></span>
+          <span class="sr-only" aria-live="polite" data-status-live></span>
           {
             profile.externalLinks.map((link) => (
               <a
@@ -149,11 +150,7 @@ const formatDate = (date: Date) =>
                 <div class="featured-head">
                   <div class="featured-title-row">
                     <h3 id={`proj-${project.id}`} class="featured-title">
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                      <a href={project.siteUrl}>
                         {project.name}
                       </a>
                     </h3>
@@ -248,19 +245,15 @@ const formatDate = (date: Date) =>
                 )}
 
                 <div class="featured-links">
-                  {project.demoUrl && (
-                    <a
-                      href={project.demoUrl}
-                      class="btn-primary"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {project.demoLabel ?? 'Live Demo'}
-                    </a>
-                  )}
+                  <a
+                    href={project.siteUrl}
+                    class={project.demoUrl ? 'btn-primary' : 'text-link'}
+                  >
+                    {project.demoLabel ?? 'Project page'}
+                  </a>
                   <a
                     href={project.repoUrl}
-                    class="text-link"
+                    class="text-link text-link-secondary"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -326,11 +319,7 @@ const formatDate = (date: Date) =>
               ledgerProjects.map((project) => (
                 <div class="ledger-row" data-lang={project.language}>
                   <div class="ledger-project">
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={project.siteUrl}>
                       {project.name}
                     </a>
                   </div>
@@ -357,7 +346,7 @@ const formatDate = (date: Date) =>
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      GitHub
+                      Source
                     </a>
                   </div>
                 </div>
@@ -397,9 +386,16 @@ const formatDate = (date: Date) =>
         </div>
       </section>
 
+      <section class="now-block" aria-labelledby="heading-now">
+        <h2 id="heading-now" class="now-heading">Now</h2>
+        <p class="now-copy">
+          Currently refining local-first Rust tooling (<code>folio</code>, <code>circuitforge</code>), hardening MCP security proxies (<code>mcpfort</code>), and maintaining offline Android apps.
+        </p>
+      </section>
+
       <footer id="colophon" class="colophon" aria-label="Colophon and contact">
         <p>
-          Built with static Astro, pure CSS custom properties, Bricolage Grotesque, IBM Plex Sans, and IBM Plex Mono. Zero framework JavaScript, zero analytics, zero third-party cookies.
+          Built with static Astro, pure CSS custom properties, Bricolage Grotesque, IBM Plex Sans, and IBM Plex Mono. Zero framework JavaScript, zero analytics, zero third-party cookies. Press T to toggle theme.
         </p>
         <p>
           Hosted on GitHub Pages from public source under MIT where noted. Location: {profile.location}.
